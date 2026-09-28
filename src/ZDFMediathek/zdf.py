@@ -533,7 +533,7 @@ class ZDFConfigScreen(Setup):
 	def DirectoryBrowserClosed(self, path):
 		if path:
 			config.plugins.ZDF.savetopath.value = path
-			self["config"].invalidateEntry(self["config"].getCurrentIndex())
+			self["config"].invalidateCurrent()
 
 
 class DirBrowser(Screen):

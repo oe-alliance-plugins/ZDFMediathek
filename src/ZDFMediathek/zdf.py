@@ -1,28 +1,31 @@
-from os import mkdir, system, unlink, path
 from datetime import datetime, timedelta
 from json import loads
-import xml.etree.ElementTree as Et
-import requests
+from os import mkdir, path, system, unlink
+from urllib.parse import quote_plus
+from xml.etree import ElementTree as Et
+from requests import get
+from twisted.internet.reactor import callInThread
+
+from enigma import addFont, ePicLoad, eServiceReference, gPixmapPtr, getDesktop
 
 from Components.ActionMap import ActionMap
-from Components.config import config, ConfigSubsection, ConfigDirectory, ConfigSelection, ConfigYesNo
+from Components.config import ConfigDirectory, ConfigSelection, ConfigSubsection, ConfigYesNo, config
 from Components.FileList import FileList
 from Components.Pixmap import Pixmap
 from Components.ProgressBar import ProgressBar
 from Components.ScrollLabel import ScrollLabel
 from Components.Sources.List import List
 from Components.Sources.StaticText import StaticText
-from enigma import eServiceReference, ePicLoad, gPixmapPtr, getDesktop, addFont
-from Screens.InfoBarGenerics import setResumePoint
+from Screens.ChoiceBox import ChoiceBox
 from Screens.InfoBar import MoviePlayer
+from Screens.InfoBarGenerics import setResumePoint
+from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Screens.Setup import Setup
-from Screens.ChoiceBox import ChoiceBox
-from Screens.MessageBox import MessageBox
 from Screens.VirtualKeyBoard import VirtualKeyBoard
-from urllib.parse import quote_plus
-from twisted.internet.reactor import callInThread
 from Tools.Downloader import downloadWithProgress
+
+
 config.plugins.ZDF = ConfigSubsection()
 config.plugins.ZDF.savetopath = ConfigDirectory(default="/media/hdd/movie/")
 config.plugins.ZDF.SaveResumePoint = ConfigYesNo(default=False)
@@ -62,10 +65,10 @@ def readskin():
 
 def geturl(url):
 	try:
-		response = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0"})
+		response = get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0"})
 		return response.content
 	except Exception:
-		return ""
+		return b""
 
 
 def ImageUrl(img):
@@ -391,36 +394,40 @@ class ZDFMediathek(Screen):
 
 	def Play(self):
 		url = self["movielist"].getCurrent()[2]
-		data = ensure_str(geturl(url))
-		if 'fskCheck":true' in data:
+		data = geturl(url)
+		if b'fskCheck":true' in data:
 			self.session.open(MessageBox, "Das Video ist nicht für Kinder und Jugendliche geeignet und kann erst nach 22 Uhr abgespielt werden.", MessageBox.TYPE_INFO)
 			return
 		liste = []
-		if data:
-			data = loads(data)
-		if data.get("document"):
-			data = data.get("document")
-			if data.get("formitaeten"):
-				data = data.get("formitaeten")
-				for js in data:
-					url = js.get("url")
-					q = js.get("quality").upper()
-					if ".m3u8" in url:
-						q += "(M3U8)"
-					elif ".mp4" in url:
-						url = js.get("url").replace("1628k_p13v", "3360k_p36v").replace("808k_p11v", "2360k_p35v").replace("508k_p9v", "808k_p11v")
-						q += "(MP4)"
-					if js.get("language"):
-						q += " " + js.get("language").upper()
-					if js.get("class", "") == "ad":
-						q += " (AD)"
-					liste.append((ensure_str(q), url))
+		try:
+			payload = loads(data)
+		except ValueError:
+			payload = None
+		document = payload.get("document") if isinstance(payload, dict) else None
+		formats = document.get("formitaeten") if isinstance(document, dict) else None
+		for entry in formats if isinstance(formats, list) else ():
+			if not isinstance(entry, dict):
+				continue
+			url = entry.get("url")
+			if not isinstance(url, str) or not url:
+				continue
+			quality = str(entry.get("quality") or "").upper()
+			if ".m3u8" in url:
+				quality += "(M3U8)"
+			elif ".mp4" in url:
+				url = url.replace("1628k_p13v", "3360k_p36v").replace("808k_p11v", "2360k_p35v").replace("508k_p9v", "808k_p11v")
+				quality += "(MP4)"
+			if entry.get("language"):
+				quality += " " + str(entry["language"]).upper()
+			if entry.get("class") == "ad":
+				quality += " (AD)"
+			liste.append((quality, url))
 		if len(liste) > 1:
 			self.session.openWithCallback(self.Play2, ChoiceBox, title="Wiedergabe starten?", list=sorted(liste, reverse=True, key=str))
 		elif liste:
 			self.Play2(liste[0])
 		else:
-			self.session.open(MessageBox, "Kein Eintrag vorhanden", MessageBox.TYPE_INFO)
+			self.session.open(MessageBox, "Der Beitrag ist zurzeit nicht verfügbar. Bitte versuchen Sie es später erneut.", MessageBox.TYPE_INFO)
 
 	def Play2(self, answer):
 		answer = answer and answer[1]
@@ -474,6 +481,8 @@ class ZDFMediathek(Screen):
 	def getimage(self, url):
 		try:
 			data = geturl(url)
+			if not data:
+				return
 			img = "/tmp/cover/bild.jpg"
 			with open(img, "wb") as f:
 				f.write(data)

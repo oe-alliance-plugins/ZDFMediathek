@@ -1,10 +1,12 @@
 from datetime import datetime, timedelta
 from json import loads
-from os import mkdir, path, system, unlink
+from os import path, unlink
+from os.path import join
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote_plus
 from xml.etree import ElementTree as Et
 from requests import get
-from twisted.internet.reactor import callInThread
+from twisted.internet.threads import deferToThread
 
 from enigma import addFont, ePicLoad, eServiceReference, gPixmapPtr, getDesktop
 
@@ -89,8 +91,6 @@ class ZDFMediathek(Screen):
 		self["progress"].hide()
 		self.DL_File = None
 		self.HISTORY = [("MENU", "", "", "")]
-		if not path.exists("/tmp/cover/"):
-			mkdir("/tmp/cover/")
 		self.onLayoutFinish.append(self.HauptMenu)
 
 	def ZDFSetup(self):
@@ -259,7 +259,6 @@ class ZDFMediathek(Screen):
 				self.session.open(MessageBox, Type, MessageBox.TYPE_INFO)
 			self.infos()
 		else:
-			system("rm -rf /tmp/cover")
 			self.close()
 
 	def search(self, search):
@@ -468,29 +467,32 @@ class ZDFMediathek(Screen):
 		self.show_cover()
 
 	def show_cover(self):
-		if self["movielist"].getCurrent() is not None:
-			url = self["movielist"].getCurrent()[4]
+		self.coverRequest = object()
+		current = self["movielist"].getCurrent()
+		if current is not None:
+			url = current[4]
 			if url.startswith("http"):
-				callInThread(self.getimage, url)
+				deferToThread(geturl, url).addCallback(self.coverReady, self.coverRequest)
 			elif url.startswith("/usr/"):
 				self.get_cover(url)
 			else:
-				img = PLUGINPATH + "/img/nocover.png"
-				self.get_cover(img)
+				self.get_cover(join(PLUGINPATH, "img", "nocover.png"))
 
-	def getimage(self, url):
+	def coverReady(self, data, request):
+		# The selection may have changed or the screen may have closed during the download.
+		if not data or request is not getattr(self, "coverRequest", None):
+			return
 		try:
-			data = geturl(url)
-			if not data:
-				return
-			img = "/tmp/cover/bild.jpg"
-			with open(img, "wb") as f:
-				f.write(data)
-			self.get_cover(img)
+			with NamedTemporaryFile(suffix=".jpg", dir="/tmp") as image:
+				image.write(data)
+				image.flush()
+				self.get_cover(image.name)
 		except OSError:
 			pass
 
 	def get_cover(self, img):
+		if self["cover"].instance is None:
+			return
 		picload = ePicLoad()
 		self["cover"].instance.setPixmap(gPixmapPtr())
 		size = self["cover"].instance.size()

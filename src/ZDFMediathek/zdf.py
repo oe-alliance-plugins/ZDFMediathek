@@ -90,7 +90,7 @@ class ZDFMediathek(Screen):
 		self["progress"] = ProgressBar()
 		self["progress"].hide()
 		self.DL_File = None
-		self.HISTORY = [("MENU", "", "", "")]
+		self.HISTORY = []
 		self.onLayoutFinish.append(self.HauptMenu)
 
 	def ZDFSetup(self):
@@ -111,30 +111,26 @@ class ZDFMediathek(Screen):
 		self.infos()
 
 	def ok(self):
-		Type = self["movielist"].getCurrent()[0]
-		teaser = ""
-		if Type == "SUCHE":
+		current = self["movielist"].getCurrent()
+		if not current:
+			return
+		entryType = current[0]
+		if entryType == "SUCHE":
 			self.session.openWithCallback(self.search, VirtualKeyBoard, title="ZDF Mediathek Suche")
-		elif Type == "PLAY":
+		elif entryType == "PLAY":
 			self.Play()
-		elif Type == "LIVE":
+		elif entryType == "LIVE":
 			self.session.open(MessageBox, "Achtung! Livestreams werden in der aktuellen Version noch nicht unterstützt.", MessageBox.TYPE_INFO)
+		elif entryType == "LISTE":
+			self.Cluster(current[2])
+		elif entryType == "TEASER":
+			self.teaser(current[2], current[7])
+		elif entryType == "STAGE":
+			self.Stage(current[2])
+		elif entryType == "BROADCAST":
+			self.Broadcast()
 		else:
-			Index = self["movielist"].getIndex()
-			url = self["movielist"].getCurrent()[2]
-			if Type == "LISTE":
-				self.Cluster(url)
-			elif Type == "TEASER":
-				teaser = self["movielist"].getCurrent()[7]
-				self.teaser(url, teaser)
-			elif Type == "STAGE":
-				self.Stage(url)
-			elif Type == "BROADCAST":
-				self.Broadcast()
-			else:
-				self.session.open(MessageBox, Type, MessageBox.TYPE_INFO)
-			self.HISTORY.append((Type, url, Index, teaser))
-			self.infos()
+			self.session.open(MessageBox, entryType, MessageBox.TYPE_INFO)
 
 	def Download(self):
 		if self.DL_File:
@@ -236,36 +232,43 @@ class ZDFMediathek(Screen):
 			pass
 
 	def Home(self):
-		self.HISTORY = [("MENU", "", "", "")]
+		self.HISTORY.clear()
 		self.HauptMenu()
 
 	def exit(self):
-		if len(self.HISTORY) > 1:
-			Index = self.HISTORY[-1][2]
-			self.HISTORY.pop()
-			Type = self.HISTORY[-1][0]
-			url = self.HISTORY[-1][1]
-			if Type == "LISTE":
-				self.Cluster(url, Index)
-			elif Type == "TEASER":
-				self.teaser(url, self.HISTORY[-1][3], Index)
-			elif Type == "STAGE":
-				self.Stage(url, Index)
-			elif Type == "BROADCAST":
-				self.Broadcast(Index)
-			elif Type == "MENU":
-				self.HauptMenu(Index)
-			else:
-				self.session.open(MessageBox, Type, MessageBox.TYPE_INFO)
+		if self.HISTORY:
+			entries, index = self.HISTORY.pop()
+			self["movielist"].setList(entries)
+			self["movielist"].setIndex(index)
 			self.infos()
 		else:
 			self.close()
 
+	def showPage(self, entries, index):
+		if not entries:
+			self.session.open(MessageBox, "Kein Eintrag vorhanden", MessageBox.TYPE_INFO)
+			return
+		# Keep the displayed rows so Exit can restore the selection even when the API is unavailable.
+		movieList = self["movielist"]
+		self.HISTORY.append((movieList.getList(), movieList.getIndex()))
+		movieList.setList(entries)
+		movieList.setIndex(int(index))
+		self.infos()
+
+	def loadPage(self, url):
+		try:
+			page = loads(geturl(url))
+		except (TypeError, ValueError):
+			page = None
+		if not isinstance(page, dict):
+			self.session.open(MessageBox, "Die Seite konnte nicht geladen werden. Bitte versuchen Sie es später erneut.", MessageBox.TYPE_INFO)
+			return None
+		return page
+
 	def search(self, search):
 		if search:
 			url = API_URL + f"search?q={quote_plus(search)}"
-			self.HISTORY.append(("LISTE", url, self["movielist"].getIndex(), ""))
-			self.Cluster(url, index="0")
+			self.Cluster(url)
 
 	def Broadcast(self, index="0"):
 		liste = []
@@ -274,70 +277,56 @@ class ZDFMediathek(Screen):
 			datum = (now + timedelta(-i)).strftime("%d-%m-%Y")
 			url = API_URL + "broadcast-missed/{}".format((now + timedelta(-i)).strftime("%Y-%m-%d"))
 			liste.append(("LISTE", ensure_str(datum), url, "", PLUGINPATH + "/img/" + "programm.png", "", "", index))
-		if liste:
-			self["movielist"].setList(liste)
-			self["movielist"].setIndex(int(index))
+		self.showPage(liste, index)
 
 	def Stage(self, url, index="0"):
-		liste = []
-		data = geturl(url)
-		if data:
-			data = loads(ensure_str(data))
-			for stage in data.get("stage", []):
-				stage = self.teaserContent(stage)
-				if stage:
-					liste.append(stage)
-			if liste:
-				self["movielist"].setList(liste)
-				self["movielist"].setIndex(int(index))
+		page = self.loadPage(url)
+		if page is not None:
+			self.showPage(self.teaserEntries(page.get("stage")), index)
+
+	@staticmethod
+	def getClusters(page):
+		for key in ("cluster", "epgCluster", "broadcastCluster"):
+			clusters = page.get(key)
+			if isinstance(clusters, list) and clusters:
+				return clusters
+		return []
 
 	def Cluster(self, url, index="0"):
-		liste = []
-		html = geturl(url)
-		if html:
-			html = loads(ensure_str(html))
-			if html.get("stage"):
-				img = ImageUrl(html.get("stage")[0])
-				liste.append(("STAGE", "Stage", url, "", img, "", "", ""))
-			if html.get("cluster"):
-				data = html.get("cluster")
-			elif html.get("epgCluster"):
-				data = html.get("epgCluster")
-			elif html.get("broadcastCluster"):
-				data = html.get("broadcastCluster")
-			elif html.get("results"):
-				data = html.get("results")
-				if data:
-					for tc in data:
-						tc = self.teaserContent(tc)
-						if tc:
-							liste.append(tc)
-			else:
-				self.session.open(MessageBox, "Kein Eintrag vorhanden", MessageBox.TYPE_INFO)
-				return
-			tindex = -1
-			for js in data:
-				tindex += 1
-				if not js.get("name", "") and len(js.get("teaser", "")) > 0:
-					for tc in js.get("teaser", []):
-						tc = self.teaserContent(tc)
-						if tc:
-							liste.append(tc)
-				if not js.get("name", "") or len(js.get("teaser", "")) == 0:
-					continue
-				title = js.get("name")
-				img = ImageUrl(js.get("teaser")[0])
-				if js.get("liveStream"):
-					liste.append(("LIVE", ensure_str(title), url, "", img, "", "", tindex))
-				else:
-					liste.append(("TEASER", ensure_str(title), url, "", img, "", "", tindex))
-			if liste:
-				if html.get("nextPageUrl"):
-					liste.append(("LISTE", "Next Page", html.get("nextPageUrl"), "", PLUGINPATH + "/img/" + "nextpage.png", "", "", ""))
-				self["movielist"].setList(liste)
-				self["movielist"].setIndex(int(index))
-		else:
-			self.session.open(MessageBox, "Kein Eintrag vorhanden", MessageBox.TYPE_INFO)
+		page = self.loadPage(url)
+		if page is None:
+			return
+		entries = []
+		stage = page.get("stage")
+		if isinstance(stage, list) and stage and isinstance(stage[0], dict):
+			entries.append(("STAGE", "Stage", url, "", ImageUrl(stage[0]), "", "", ""))
+		clusters = self.getClusters(page)
+		if not clusters:
+			entries.extend(self.teaserEntries(page.get("results")))
+		for position, cluster in enumerate(clusters):
+			if not isinstance(cluster, dict):
+				continue
+			teasers = cluster.get("teaser")
+			if not isinstance(teasers, list) or not teasers:
+				continue
+			if not cluster.get("name"):
+				entries.extend(self.teaserEntries(teasers))
+			elif isinstance(teasers[0], dict):
+				entryType = "LIVE" if cluster.get("liveStream") else "TEASER"
+				entries.append((entryType, cluster["name"], url, "", ImageUrl(teasers[0]), "", "", position))
+		if entries and page.get("nextPageUrl"):
+			entries.append(("LISTE", "Next Page", page["nextPageUrl"], "", join(PLUGINPATH, "img", "nextpage.png"), "", "", ""))
+		self.showPage(entries, index)
+
+	def teaserEntries(self, teasers):
+		entries = []
+		if isinstance(teasers, list):
+			for teaser in teasers:
+				if isinstance(teaser, dict):
+					entry = self.teaserContent(teaser)
+					if entry:
+						entries.append(entry)
+		return entries
 
 	def teaserContent(self, js):
 		if js.get("type") == "externalUrl" or js.get("currentVideoType") in ["novideo", "live"]:
@@ -371,25 +360,12 @@ class ZDFMediathek(Screen):
 		return Type, ensure_str(title), url, ensure_str(plot), img, duration, "", ""
 
 	def teaser(self, url, teaser, index="0"):
-		liste = []
-		data = loads(geturl(url))
-		if data.get("cluster"):
-			cluster = data.get("cluster")[teaser]
-			teaser = cluster.get("teaser")
-		elif data.get("broadcastCluster"):
-			cluster = data.get("broadcastCluster")[teaser]
-			teaser = cluster.get("teaser")
-		else:
-			self.session.open(MessageBox, "Kein Eintrag vorhanden", MessageBox.TYPE_INFO)
+		page = self.loadPage(url)
+		if page is None:
 			return
-
-		for tc in teaser:
-			tc = self.teaserContent(tc)
-			if tc:
-				liste.append(tc)
-		if liste:
-			self["movielist"].setList(liste)
-			self["movielist"].setIndex(int(index))
+		clusters = self.getClusters(page)
+		cluster = clusters[teaser] if isinstance(teaser, int) and 0 <= teaser < len(clusters) else None
+		self.showPage(self.teaserEntries(cluster.get("teaser")) if isinstance(cluster, dict) else [], index)
 
 	def Play(self):
 		url = self["movielist"].getCurrent()[2]

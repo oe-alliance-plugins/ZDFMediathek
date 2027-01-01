@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <setupxml>
-	<setup key="zdfmediathek" title="ZDF Mediathek Setup">
-		<item level="0" text="Skin" description="Choose a skin theme">config.plugins.ZDF.SkinColor</item>
-		<item level="0" text="Download-Verzeichnis" description="Directory for downloads">config.plugins.ZDF.savetopath</item>
-		<item level="0" text="Untertitle Downloaden" description="Download subtitles with videos">config.plugins.ZDF.UT_DL</item>
-		<item level="0" text="Cover Downloaden" description="Download cover images">config.plugins.ZDF.COVER_DL</item>
-		<item level="0" text="Letzte Abspielposition speichern" description="Save resume point when playing">config.plugins.ZDF.SaveResumePoint</item>
+	<setup key="zdfmediathek" title="ZDF Mediathek Einstellungen">
+		<item level="0" text="Skin" description="Farben des Plugins und ob das laufende Programm angezeigt wird (MiniTV). Das Plugin wird dafür neu geöffnet.">config.plugins.ZDF.SkinColor</item>
+		<item level="0" text="Download-Verzeichnis" description="Verzeichnis für die heruntergeladenen Dateien.">config.plugins.ZDF.savetopath</item>
+		<item level="0" text="Untertitel herunterladen" description="Die Untertitel zusammen mit dem Video speichern.">config.plugins.ZDF.UT_DL</item>
+		<item level="0" text="Cover herunterladen" description="Das Cover zusammen mit dem Video speichern.">config.plugins.ZDF.COVER_DL</item>
+		<item level="0" text="Letzte Abspielposition speichern" description="Die Position beim Beenden der Wiedergabe merken.">config.plugins.ZDF.SaveResumePoint</item>
 	</setup>
 </setupxml>

@@ -1,2 +1,5 @@
+from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
-__version__ = "1.0"
+PLUGINPATH = resolveFilename(SCOPE_PLUGINS, "Extensions/ZDFMediathek/")
+
+__version__ = "1.5"

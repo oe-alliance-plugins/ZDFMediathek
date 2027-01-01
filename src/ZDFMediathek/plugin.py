@@ -1,13 +1,16 @@
-# -*- coding: UTF-8 -*-
+# Loaded at the start of enigma2: only the menu entry. zdf.py is loaded when the plugin is opened.
 from Plugins.Plugin import PluginDescriptor
-from importlib import reload
-from . import zdf
 
 
 def main(session, **kwargs):
-	reload(zdf)
-	session.open(zdf.ZDFMediathek)
+	from .zdf import ZDFMediathek  # Only loaded when needed.
+
+	def closed(reopen=False):
+		if reopen:  # With another skin.
+			session.openWithCallback(closed, ZDFMediathek)
+
+	session.openWithCallback(closed, ZDFMediathek)
 
 
 def Plugins(**kwargs):
-	return PluginDescriptor(name="ZDF Mediathek", description="ZDF Mediathek Plugin für Enigma2", where=[PluginDescriptor.WHERE_EXTENSIONSMENU, PluginDescriptor.WHERE_PLUGINMENU], icon="logo.png", fnc=main)
+	return PluginDescriptor(name="ZDF Mediathek", description="Zugriff auf die ZDF-Mediathek", where=[PluginDescriptor.WHERE_EXTENSIONSMENU, PluginDescriptor.WHERE_PLUGINMENU], icon="plugin.png", needsRestart=False, fnc=main)

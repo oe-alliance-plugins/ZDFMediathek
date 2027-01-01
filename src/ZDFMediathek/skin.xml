@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made for 1280x720, enigma2 scales the screens. Old names of the attributes (halign, valign, alphatest): OpenViX does not know all of the new ones. -->
+<skin>
+	<screen name="default" position="center,center" size="1280,720" resolution="1280,720" flags="wfNoBorder" backgroundColor="{background}">
+		<widget source="Title" render="Label" position="30,7" size="640,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="global.CurrentTime" render="Label" position="820,7" size="440,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" halign="right" valign="center" noWrap="1">
+			<convert type="ClockToText">Format %a.%e %b. %Y %H:%M</convert>
+		</widget>
+		<eLabel position="20,57" size="1240,610" backgroundColor="{panel}" zPosition="-1" />
+		<eLabel position="20,52" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="20,670" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="799,57" size="2,610" backgroundColor="#C0C0C0" />
+		<eLabel position="810,322" size="440,2" backgroundColor="#C0C0C0" />
+		<widget source="movielist" render="Listbox" position="20,58" size="770,608" foregroundColor="#FFFFFF" foregroundColorSelected="#FFFFFF" backgroundColor="{panel}" backgroundColorSelected="{background}" scrollbarMode="showOnDemand" scrollbarWidth="10" scrollbarForegroundColor="{line}" scrollbarBackgroundColor="#000000" scrollbarBorderColor="#FFFFFF" selectionPixmap="{selection}">
+			<convert type="TemplatedMultiContent">
+				{"template": [
+					MultiContentEntryText(pos=(10, 1), size=(645, 30), font=0, text=1, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER),
+					MultiContentEntryText(pos=(665, 1), size=(90, 30), font=0, text=5, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER)
+				],
+				"fonts": [gFont("SRegular", 21)],
+				"itemHeight": 32}
+			</convert>
+		</widget>
+		<widget name="cover" position="810,64" size="440,248" alphatest="blend" />
+		<widget name="handlung" position="810,334" size="440,270" font="SRegular;21" halign="left" foregroundColor="#FFFFFF" backgroundColor="{panel}" scrollbarWidth="10" scrollbarForegroundColor="{line}" scrollbarBackgroundColor="#000000" scrollbarBorderColor="#FFFFFF" />
+		<widget name="progress" position="810,622" size="440,14" foregroundColor="{line}" backgroundColor="{panel}" borderColor="#FFFFFF" borderWidth="1" />
+		<widget name="DownloadLabel" position="810,640" size="440,24" font="SRegular;16" foregroundColor="#FFFFFF" backgroundColor="{panel}" halign="center" valign="center" />
+		<eLabel position="30,685" size="6,26" backgroundColor="#D02020" />
+		<widget source="key_red" render="Label" position="44,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="230,685" size="6,26" backgroundColor="#209020" />
+		<widget source="key_green" render="Label" position="244,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="430,685" size="6,26" backgroundColor="#D0B000" />
+		<widget source="key_yellow" render="Label" position="444,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="630,685" size="6,26" backgroundColor="#2050D0" />
+		<widget source="key_blue" render="Label" position="644,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="key_menu" render="Label" position="1010,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+		<widget source="key_info" render="Label" position="1094,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+		<widget source="key_help" render="Label" position="1178,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+	</screen>
+	<screen name="MiniTV" position="center,center" size="1280,720" resolution="1280,720" flags="wfNoBorder" backgroundColor="{background}">
+		<widget source="Title" render="Label" position="30,7" size="640,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="global.CurrentTime" render="Label" position="820,7" size="440,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" halign="right" valign="center" noWrap="1">
+			<convert type="ClockToText">Format %a.%e %b. %Y %H:%M</convert>
+		</widget>
+		<eLabel position="20,57" size="1240,610" backgroundColor="{panel}" zPosition="-1" />
+		<eLabel position="20,52" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="20,670" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="799,57" size="2,610" backgroundColor="#C0C0C0" />
+		<eLabel position="810,322" size="440,2" backgroundColor="#C0C0C0" />
+		<widget source="movielist" render="Listbox" position="20,62" size="770,448" foregroundColor="#FFFFFF" foregroundColorSelected="#FFFFFF" backgroundColor="{panel}" backgroundColorSelected="{background}" scrollbarMode="showOnDemand" scrollbarWidth="10" scrollbarForegroundColor="{line}" scrollbarBackgroundColor="#000000" scrollbarBorderColor="#FFFFFF" selectionPixmap="{selection}">
+			<convert type="TemplatedMultiContent">
+				{"template": [
+					MultiContentEntryText(pos=(10, 1), size=(645, 30), font=0, text=1, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER),
+					MultiContentEntryText(pos=(665, 1), size=(90, 30), font=0, text=5, flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER)
+				],
+				"fonts": [gFont("SRegular", 21)],
+				"itemHeight": 32}
+			</convert>
+		</widget>
+		<widget name="cover" position="810,64" size="440,248" alphatest="blend" />
+		<widget name="handlung" position="30,522" size="755,140" font="SRegular;21" halign="left" foregroundColor="#FFFFFF" backgroundColor="{panel}" scrollbarWidth="10" scrollbarForegroundColor="{line}" scrollbarBackgroundColor="#000000" scrollbarBorderColor="#FFFFFF" />
+		<eLabel position="20,515" size="770,2" backgroundColor="#C0C0C0" />
+		<widget source="session.CurrentService" render="Label" position="810,332" size="440,27" font="SRegular;21" foregroundColor="#FFFFFF" backgroundColor="{panel}" halign="center" valign="center" noWrap="1" transparent="1">
+			<convert type="ServiceName">Name</convert>
+		</widget>
+		<widget source="session.VideoPicture" render="Pig" position="810,366" size="440,248" backgroundColor="#ff000000" />
+		<widget name="progress" position="810,622" size="440,14" foregroundColor="{line}" backgroundColor="{panel}" borderColor="#FFFFFF" borderWidth="1" />
+		<widget name="DownloadLabel" position="810,640" size="440,24" font="SRegular;16" foregroundColor="#FFFFFF" backgroundColor="{panel}" halign="center" valign="center" />
+		<eLabel position="30,685" size="6,26" backgroundColor="#D02020" />
+		<widget source="key_red" render="Label" position="44,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="230,685" size="6,26" backgroundColor="#209020" />
+		<widget source="key_green" render="Label" position="244,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="430,685" size="6,26" backgroundColor="#D0B000" />
+		<widget source="key_yellow" render="Label" position="444,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="630,685" size="6,26" backgroundColor="#2050D0" />
+		<widget source="key_blue" render="Label" position="644,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="key_menu" render="Label" position="1010,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+		<widget source="key_info" render="Label" position="1094,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+		<widget source="key_help" render="Label" position="1178,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" />
+	</screen>
+	<screen name="setup" position="center,center" size="1280,720" resolution="1280,720" flags="wfNoBorder" backgroundColor="{background}">
+		<widget source="Title" render="Label" position="30,7" size="640,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="global.CurrentTime" render="Label" position="820,7" size="440,40" font="SRegular;26" foregroundColor="#FFFFFF" backgroundColor="{background}" halign="right" valign="center" noWrap="1">
+			<convert type="ClockToText">Format %a.%e %b. %Y %H:%M</convert>
+		</widget>
+		<eLabel position="20,57" size="1240,610" backgroundColor="{panel}" zPosition="-1" />
+		<eLabel position="20,52" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="20,670" size="1240,2" backgroundColor="#C0C0C0" />
+		<eLabel position="20,530" size="1240,2" backgroundColor="#C0C0C0" />
+		<widget name="config" position="30,66" size="1220,455" font="SRegular;24" valueFont="SRegular;24" itemHeight="35" enableWrapAround="1" foregroundColor="#FFFFFF" foregroundColorSelected="#FFFFFF" backgroundColor="{panel}" backgroundColorSelected="{background}" scrollbarMode="showOnDemand" scrollbarWidth="10" scrollbarForegroundColor="{line}" scrollbarBackgroundColor="#000000" scrollbarBorderColor="#FFFFFF" />
+		<widget name="footnote" position="30,536" size="1220,26" font="SRegular;18" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" />
+		<widget name="description" position="30,564" size="1220,100" font="SRegular;21" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="top" />
+		<eLabel position="30,685" size="6,26" backgroundColor="#D02020" />
+		<widget source="key_red" render="Label" position="44,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<eLabel position="230,685" size="6,26" backgroundColor="#209020" />
+		<widget source="key_green" render="Label" position="244,685" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget source="key_menu" render="Label" position="1010,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" transparent="1" conditional="key_menu" />
+		<widget source="VKeyIcon" render="Label" position="1094,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" transparent="1" conditional="VKeyIcon" text="TEXT" />
+		<widget source="key_help" render="Label" position="1178,685" size="80,26" font="SRegular;17" foregroundColor="#FFFFFF" backgroundColor="{panel}" valign="center" noWrap="1" halign="center" transparent="1" conditional="key_help" />
+		<widget name="HelpWindow" position="0,0" size="0,0" alphatest="blend" conditional="HelpWindow" transparent="1" zPosition="+1" />
+	</screen>
+	<screen name="about" position="center,center" size="800,420" resolution="1280,720" flags="wfNoBorder" backgroundColor="{background}">
+		<eLabel position="20,76" size="760,282" backgroundColor="{panel}" zPosition="-1" />
+		<eLabel position="20,70" size="760,2" backgroundColor="#C0C0C0" />
+		<eLabel position="20,362" size="760,2" backgroundColor="#C0C0C0" />
+		<ePixmap pixmap="{logo}" position="24,16" size="110,44" alphatest="blend" scale="1" />
+		<widget source="Title" render="Label" position="150,14" size="626,46" font="SRegular;28" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+		<widget name="names" position="40,90" size="170,260" font="SRegular;21" foregroundColor="#C0C0C0" backgroundColor="{panel}" noWrap="1" />
+		<widget name="values" position="214,90" size="550,260" font="SRegular;21" foregroundColor="#FFFFFF" backgroundColor="{panel}" noWrap="1" />
+		<eLabel position="30,378" size="6,26" backgroundColor="#D02020" />
+		<widget source="key_red" render="Label" position="44,378" size="170,26" font="SRegular;19" foregroundColor="#FFFFFF" backgroundColor="{background}" valign="center" noWrap="1" />
+	</screen>
+</skin>
